@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Káoszejáték - Fraktál Rajzoló</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1e1e2e; color: #cdd6f4; text-align: center; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #313244; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { color: #89b4fa; }
+        canvas { background-color: #181825; border: 2px solid #585b70; border-radius: 8px; margin-top: 15px; cursor: crosshair; }
+        .controls { margin-top: 20px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        button { background-color: #89b4fa; color: #1e1e2e; border: none; padding: 10px 20px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        button:hover { background-color: #b4befe; }
+        button.stop { background-color: #f38ba8; }
+        button.stop:hover { background-color: #fca311; }
+        .description { text-align: left; background: #45475a; padding: 15px; border-radius: 8px; margin-top: 20px; line-height: 1.5; font-size: 15px;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>A Káoszejáték (Sierpiński-háromszög)</h1>
+    
+    <canvas id="fractalCanvas" width="600" height="500"></canvas>
+    
+    <div class="controls">
+        <button onclick="startDrawing()" id="startBtn">Rajzolás indítása</button>
+        <button onclick="stopDrawing()" id="stopBtn" class="stop" disabled>Megállítás</button>
+        <button onclick="clearCanvas()">Vászon törlése</button>
+    </div>
+
+    <div class="description">
+        <h3>Hogyan működik a Káoszejáték?</h3>
+        <ol>
+            <li>Kijelöljük egy háromszög három csúcsát (A, B, C).</li>
+            <li>Felveszünk egy tetszőleges kezdőpontot.</li>
+            <li>Dobunk egy "képzeletbeli" 3 oldalú dobókockával, ami kiválasztja a háromszög egyik csúcsát.</li>
+            <li>A jelenlegi pontunk és a kiválasztott csúcs <strong>felezőpontjába</strong> rajzolunk egy új pontot.</li>
+            <li>Ebből az új pontból kiindulva ismételjük a 3. és 4. lépést végtelenszer.</li>
+        </ol>
+        <p><em>Meglepő módon, bár a pontok kiválasztása teljesen véletlenszerű, az eredmény mégsem káosz lesz, hanem egy tökéletes, önhasonló fraktál!</em></p>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('fractalCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // A háromszög csúcsai
+    const vertices = [
+        { x: 300, y: 30 },   // Felső csúcs
+        { x: 50, y: 470 },   // Bal alsó
+        { x: 550, y: 470 }   // Jobb alsó
+    ];
+
+    let currentPoint = { x: 300, y: 250 }; // Kezdőpont középtájt
+    let animationId;
+    let isDrawing = false;
+
+    function drawVertices() {
+        ctx.fillStyle = '#f38ba8'; // Csúcsok színe (pirosas)
+        vertices.forEach(v => {
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function clearCanvas() {
+        stopDrawing();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawVertices();
+        currentPoint = { x: 300, y: 250 };
+    }
+
+    function drawPoints() {
+        // Ciklusonként 100 pontot rajzolunk, hogy gyorsabb legyen a vizualizáció
+        for (let i = 0; i < 100; i++) {
+            // 1. Véletlenszerű csúcs kiválasztása (0, 1 vagy 2)
+            const targetVertex = vertices[Math.floor(Math.random() * 3)];
+            
+            // 2. Felezőpont kiszámítása
+            currentPoint.x = (currentPoint.x + targetVertex.x) / 2;
+            currentPoint.y = (currentPoint.y + targetVertex.y) / 2;
+            
+            // 3. Pont megrajzolása
+            ctx.fillStyle = '#a6e3a1'; // Pontok színe (zöldes)
+            ctx.fillRect(currentPoint.x, currentPoint.y, 1, 1);
+        }
+
+        if (isDrawing) {
+            animationId = requestAnimationFrame(drawPoints);
+        }
+    }
+
+    function startDrawing() {
+        if (!isDrawing) {
+            isDrawing = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            drawPoints();
+        }
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+        cancelAnimationFrame(animationId);
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('stopBtn').disabled = true;
+    }
+
+    // Inicializálás
+    drawVertices();
+</script>
+
+</body>
+</html>
